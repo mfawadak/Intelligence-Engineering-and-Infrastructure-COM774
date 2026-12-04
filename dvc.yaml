@@ -1,0 +1,59 @@
+# Local ML pipeline. Run with:  dvc repro
+# DVC only re-runs a stage when its code, data or params change.
+stages:
+  ingest:
+    cmd: python -m incident_sla.ingest --output-dir data/raw
+    deps:
+      - src/incident_sla/ingest.py
+    outs:
+      - data/raw
+
+  preprocess:
+    cmd: >-
+      python -m incident_sla.preprocess
+      --raw-data data/raw/incident_event_log.csv
+      --output-dir data/processed
+      --test-size ${data.test_size} --seed ${data.seed}
+    deps:
+      - data/raw
+      - src/incident_sla/preprocess.py
+    params:
+      - data
+    outs:
+      - data/processed
+
+  train:
+    cmd: >-
+      python -m incident_sla.train
+      --data-dir data/processed --model-dir models
+      --model-type ${train.model_type} --cv-folds ${train.cv_folds} --seed ${data.seed}
+      --learning-rate ${train.learning_rate} --max-iter ${train.max_iter}
+      --n-estimators ${train.n_estimators} --c ${train.c}
+    deps:
+      - data/processed
+      - src/incident_sla/train.py
+      - src/incident_sla/features.py
+    params:
+      - train
+    outs:
+      - models
+
+  evaluate:
+    cmd: >-
+      python -m incident_sla.evaluate
+      --data-dir data/processed --model-dir models --output-dir reports
+      --min-roc-auc ${evaluate.min_roc_auc} --min-f1 ${evaluate.min_f1}
+    deps:
+      - data/processed
+      - models
+      - src/incident_sla/evaluate.py
+    params:
+      - evaluate
+    metrics:
+      - reports/metrics.json:
+          cache: false
+    outs:
+      - reports/gate.json:
+          cache: false
+      - reports/confusion_roc.png:
+          cache: false

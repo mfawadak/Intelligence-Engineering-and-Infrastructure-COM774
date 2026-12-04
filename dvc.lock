@@ -1,0 +1,109 @@
+schema: '2.0'
+stages:
+  ingest:
+    cmd: python -m incident_sla.ingest --output-dir data/raw
+    deps:
+    - path: src/incident_sla/ingest.py
+      hash: md5
+      md5: 39d49a1946676c0b7f93c80557742c3d
+      size: 1214
+    outs:
+    - path: data/raw
+      hash: md5
+      md5: b0030f75f3df92de26bab30cece71425.dir
+      size: 39150488
+      nfiles: 3
+  preprocess:
+    cmd: python -m incident_sla.preprocess --raw-data 
+      data/raw/incident_event_log.csv --output-dir data/processed --test-size 
+      0.2 --seed 42
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: b0030f75f3df92de26bab30cece71425.dir
+      size: 39150488
+      nfiles: 3
+    - path: src/incident_sla/preprocess.py
+      hash: md5
+      md5: 60ac0dbdf6b6228477c7ee85a4f31d81
+      size: 4969
+    params:
+      params.yaml:
+        data:
+          test_size: 0.2
+          seed: 42
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: 48695310acd6ffe5ec204282a72f4d76.dir
+      size: 4684490
+      nfiles: 3
+  train:
+    cmd: python -m incident_sla.train --data-dir data/processed --model-dir 
+      models --model-type hist_gradient_boosting --cv-folds 5 --seed 42 
+      --learning-rate 0.05 --max-iter 400 --n-estimators 300 --c 1.0
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 48695310acd6ffe5ec204282a72f4d76.dir
+      size: 4684490
+      nfiles: 3
+    - path: src/incident_sla/features.py
+      hash: md5
+      md5: c4c78e45f71ba1da233cb0aa8c34473a
+      size: 6002
+    - path: src/incident_sla/train.py
+      hash: md5
+      md5: 8f2a4b8e3d334ffc6dd10bae39873449
+      size: 4370
+    params:
+      params.yaml:
+        train:
+          model_type: hist_gradient_boosting
+          cv_folds: 5
+          learning_rate: 0.05
+          max_iter: 400
+          n_estimators: 300
+          c: 1.0
+    outs:
+    - path: models
+      hash: md5
+      md5: b29a18e84971e735bdf98ce9aece6e37.dir
+      size: 1308928
+      nfiles: 2
+  evaluate:
+    cmd: python -m incident_sla.evaluate --data-dir data/processed --model-dir 
+      models --output-dir reports --min-roc-auc 0.88 --min-f1 0.75
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 48695310acd6ffe5ec204282a72f4d76.dir
+      size: 4684490
+      nfiles: 3
+    - path: models
+      hash: md5
+      md5: b29a18e84971e735bdf98ce9aece6e37.dir
+      size: 1308928
+      nfiles: 2
+    - path: src/incident_sla/evaluate.py
+      hash: md5
+      md5: cc0c81a11a9210a837f11a5a2c188a84
+      size: 4433
+    params:
+      params.yaml:
+        evaluate:
+          min_roc_auc: 0.88
+          min_f1: 0.75
+    outs:
+    - path: reports/confusion_roc.png
+      hash: md5
+      md5: 1e00c3916abdc3026326011e03d8a7cc
+      size: 78837
+    - path: reports/gate.json
+      hash: md5
+      md5: 31517626313d684128bf64addc0c8fba
+      size: 140
+    - path: reports/metrics.json
+      hash: md5
+      md5: fa63bf19a984088fefb903d8ff5bd670
+      size: 214

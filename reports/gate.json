@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "checks": {
+    "roc_auc >= 0.88": true,
+    "f1 >= 0.75": true,
+    "accuracy > baseline (0.5872)": true
+  }
+}
