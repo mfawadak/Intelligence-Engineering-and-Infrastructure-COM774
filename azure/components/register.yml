@@ -1,0 +1,26 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+type: command
+name: incident_register
+display_name: 4. Register model (if gate passed)
+description: Register the model in the Azure ML model registry only when the quality gate passed.
+is_deterministic: false
+
+inputs:
+  model:
+    type: uri_folder
+  report:
+    type: uri_folder
+  model_name:
+    type: string
+    default: incident-sla-classifier
+
+code: ../../src
+environment:
+  image: mcr.microsoft.com/azureml/openmpi4.1.0-ubuntu22.04:latest
+  conda_file: ../environment.yml
+
+command: >-
+  python -m incident_sla.register
+  --model-dir ${{inputs.model}}
+  --report-dir ${{inputs.report}}
+  --model-name ${{inputs.model_name}}

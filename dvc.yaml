@@ -1,5 +1,3 @@
-# Local ML pipeline. Run with:  dvc repro
-# DVC only re-runs a stage when its code, data or params change.
 stages:
   ingest:
     cmd: python -m incident_sla.ingest --output-dir data/raw

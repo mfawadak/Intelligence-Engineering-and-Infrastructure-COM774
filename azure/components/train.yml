@@ -1,0 +1,51 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+type: command
+name: incident_train
+display_name: 2. Train model
+description: Cross-validate and train the SLA breach classifier (feature engineering + model in one pipeline).
+
+inputs:
+  processed_data:
+    type: uri_folder
+  model_type:
+    type: string
+    default: hist_gradient_boosting
+  cv_folds:
+    type: integer
+    default: 5
+  seed:
+    type: integer
+    default: 42
+  learning_rate:
+    type: number
+    default: 0.05
+  max_iter:
+    type: integer
+    default: 400
+  n_estimators:
+    type: integer
+    default: 300
+  c:
+    type: number
+    default: 1.0
+
+outputs:
+  model:
+    type: uri_folder
+
+code: ../../src
+environment:
+  image: mcr.microsoft.com/azureml/openmpi4.1.0-ubuntu22.04:latest
+  conda_file: ../environment.yml
+
+command: >-
+  python -m incident_sla.train
+  --data-dir ${{inputs.processed_data}}
+  --model-dir ${{outputs.model}}
+  --model-type ${{inputs.model_type}}
+  --cv-folds ${{inputs.cv_folds}}
+  --seed ${{inputs.seed}}
+  --learning-rate ${{inputs.learning_rate}}
+  --max-iter ${{inputs.max_iter}}
+  --n-estimators ${{inputs.n_estimators}}
+  --c ${{inputs.c}}

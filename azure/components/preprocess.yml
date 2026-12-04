@@ -1,0 +1,31 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+type: command
+name: incident_preprocess
+display_name: 1. Preprocess incidents
+description: Clean the raw event log (CW1 steps) and create a stratified train/test split.
+
+inputs:
+  raw_data:
+    type: uri_file
+  test_size:
+    type: number
+    default: 0.2
+  seed:
+    type: integer
+    default: 42
+
+outputs:
+  processed_data:
+    type: uri_folder
+
+code: ../../src
+environment:
+  image: mcr.microsoft.com/azureml/openmpi4.1.0-ubuntu22.04:latest
+  conda_file: ../environment.yml
+
+command: >-
+  python -m incident_sla.preprocess
+  --raw-data ${{inputs.raw_data}}
+  --output-dir ${{outputs.processed_data}}
+  --test-size ${{inputs.test_size}}
+  --seed ${{inputs.seed}}

@@ -224,14 +224,11 @@ __marimo__/
 
 
 
-# --- COM774 project ---
-# Scratch output from scripts/experiment.py
 artifacts/
-# Local MLflow tracking store
 mlruns/
 mlflow.db
-# Azure workspace details (downloaded from the portal) and generated request
 azure/config.json
 azure/sample_request.json
-# Data, models and reports are tracked by DVC (see dvc.yaml / dvc.lock), not git
 /models
+
+presentation/

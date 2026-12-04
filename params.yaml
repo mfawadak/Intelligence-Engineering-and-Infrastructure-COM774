@@ -1,29 +1,24 @@
-# One place for every setting. DVC (local) and azure/run_pipeline.py (cloud) both read this file.
-# To run a new pipeline iteration, change a value here and re-run.
-
 data:
   test_size: 0.2
   seed: 42
 
 train:
-  # logistic_regression | random_forest | hist_gradient_boosting
   model_type: hist_gradient_boosting
   cv_folds: 5
-  learning_rate: 0.05    # hist_gradient_boosting
-  max_iter: 400          # hist_gradient_boosting
-  n_estimators: 300      # random_forest
-  c: 1.0                 # logistic_regression
+  learning_rate: 0.05
+  max_iter: 400
+  n_estimators: 300
+  c: 1.0
 
 evaluate:
-  # Quality gate: the model is only registered if it meets these on the test set
   min_roc_auc: 0.88
   min_f1: 0.75
 
 azure:
-  compute: cpu-cluster                   # compute cluster name created in Azure ML Studio
-  data_asset: incident-event-log         # data asset name created in Azure ML Studio
+  compute: cpu-cluster
+  data_asset: incident-event-log
   data_version: "1"
   experiment: incident-sla-pipeline
   model_name: incident-sla-classifier
-  endpoint_name: incident-sla-ep-001     # must be unique in the Azure region - change the number if taken
-  instance_type: Standard_DS2_v2         # VM size for the deployed endpoint
+  endpoint_name: incident-sla-ep-001
+  instance_type: Standard_DS2_v2

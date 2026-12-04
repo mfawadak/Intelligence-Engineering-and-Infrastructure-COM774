@@ -1,0 +1,34 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandComponent.schema.json
+type: command
+name: incident_evaluate
+display_name: 3. Evaluate + quality gate
+description: Score the model on the test set, compare with a baseline and apply the quality gate.
+
+inputs:
+  processed_data:
+    type: uri_folder
+  model:
+    type: uri_folder
+  min_roc_auc:
+    type: number
+    default: 0.88
+  min_f1:
+    type: number
+    default: 0.75
+
+outputs:
+  report:
+    type: uri_folder
+
+code: ../../src
+environment:
+  image: mcr.microsoft.com/azureml/openmpi4.1.0-ubuntu22.04:latest
+  conda_file: ../environment.yml
+
+command: >-
+  python -m incident_sla.evaluate
+  --data-dir ${{inputs.processed_data}}
+  --model-dir ${{inputs.model}}
+  --output-dir ${{outputs.report}}
+  --min-roc-auc ${{inputs.min_roc_auc}}
+  --min-f1 ${{inputs.min_f1}}
